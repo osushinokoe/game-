@@ -1,0 +1,49 @@
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+
+export default function AppleGame() {
+  const [apples, setApples] = useState([]);
+  const [score, setScore] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const newApple = {
+        id: Math.random(),
+        x: Math.random() * 80 + "%",
+      };
+      setApples((prev) => [...prev, newApple]);
+    }, 1500);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const catchApple = (id) => {
+    setApples((prev) => prev.filter((a) => a.id !== id));
+    setScore((s) => s + 1);
+  };
+
+  return (
+    <div className="h-screen flex flex-col items-center justify-center bg-green-100">
+      <h1 className="text-2xl mb-4">🍎 りんご収穫ゲーム</h1>
+      <p className="mb-4">スコア: {score}</p>
+
+      <div className="relative w-80 h-80 bg-green-300 rounded-2xl overflow-hidden">
+        {apples.map((apple) => (
+          <motion.div
+            key={apple.id}
+            initial={{ y: -50 }}
+            animate={{ y: 350 }}
+            transition={{ duration: 3 }}
+            onClick={() => catchApple(apple.id)}
+            className="absolute text-3xl cursor-pointer"
+            style={{ left: apple.x }}
+          >
+            🍎
+          </motion.div>
+        ))}
+      </div>
+
+      <p className="mt-4 text-sm">りんごをクリックして収穫しよう！</p>
+    </div>
+  );
+}
